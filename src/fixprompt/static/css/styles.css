@@ -529,29 +529,22 @@ body {
 
 .prompts-header {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
     gap: 10px;
     margin-bottom: 20px;
     padding-bottom: 15px;
     border-bottom: 1px solid var(--border);
 }
 
-.prompts-header-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    min-width: 0;
-}
-
-.prompts-header-top h2 {
-    flex-shrink: 1;
+.prompts-header h2 {
+    flex-shrink: 0;
     min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-}
-
-.prompts-header h2 {
     color: var(--text-primary);
 }
 
