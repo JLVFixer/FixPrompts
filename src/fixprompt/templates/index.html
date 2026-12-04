@@ -65,21 +65,27 @@
             <!-- Prompts Grid -->
             <main class="prompts-area">
                 <div class="prompts-header">
-                    <h2 id="viewTitle" data-i18n="prompts.all"></h2>
-                    <div class="prompts-header-right">
-                        <span id="promptCount" class="count-badge">0</span>
-                        <div class="sort-wrapper">
-                            <button id="sortToggle" class="sort-toggle-btn" title="Sort prompts" data-i18n-title="sort.btn">☰</button>
-                            <div id="sortDropdown" class="sort-dropdown" style="display:none;">
-                                <button class="sort-option active" data-sort="name-asc" data-i18n="sort.nameAsc"></button>
-                                <button class="sort-option" data-sort="name-desc" data-i18n="sort.nameDesc"></button>
-                                <button class="sort-option" data-sort="modified" data-i18n="sort.modified"></button>
-                                <button class="sort-option" data-sort="size" data-i18n="sort.size"></button>
+                    <div class="prompts-header-top">
+                        <h2 id="viewTitle" data-i18n="prompts.all"></h2>
+                        <div class="prompts-header-right">
+                            <span id="promptCount" class="count-badge">0</span>
+                            <div id="tagFilter" class="tag-filters" style="display: none;"></div>
+                            <div class="sort-wrapper">
+                                <button id="sortToggle" class="sort-toggle-btn" title="Sort prompts" data-i18n-title="sort.btn">☰</button>
+                                <div id="sortDropdown" class="sort-dropdown" style="display:none;">
+                                    <button class="sort-option active" data-sort="name-asc" data-i18n="sort.nameAsc"></button>
+                                    <button class="sort-option" data-sort="name-desc" data-i18n="sort.nameDesc"></button>
+                                    <button class="sort-option" data-sort="modified" data-i18n="sort.modified"></button>
+                                    <button class="sort-option" data-sort="size" data-i18n="sort.size"></button>
+                                </div>
                             </div>
-                        </div>
-                        <button id="importBtn" class="import-btn" data-i18n="import.btn">&#x2193;</button>
+                            <button id="importBtn" class="import-btn" data-i18n="import.btn">&#x2193;</button>
 
-                        <button id="newPromptBtn" class="new-prompt-btn" data-i18n="newPrompt.btn">+</button>
+                            <button id="newPromptBtn" class="new-prompt-btn" data-i18n="newPrompt.btn">+</button>
+                        </div>
+                    </div>
+                    <div id="categoryFilter" class="category-pills-wrapper">
+                        <div class="category-pills"></div>
                     </div>
                 </div>
 

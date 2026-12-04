@@ -946,6 +946,14 @@ class FixPrompt {
             return;
         }
 
+        // Update clear button visibility
+        const clearBtn = document.getElementById('clearBtn');
+        if (this.currentFilter !== 'all' || this.activeTags.length > 0) {
+            clearBtn.style.display = 'inline-block';
+        } else {
+            clearBtn.style.display = 'none';
+        }
+
         let filtered = this.prompts;
 
         // Category filter
@@ -1110,6 +1118,7 @@ class FixPrompt {
     renderCategories() {
         const categoriesList = document.getElementById('categoriesList');
         const categoryFilter = document.getElementById('categoryFilter');
+        const categoryPills = categoryFilter ? categoryFilter.querySelector('.category-pills') : null;
         const categoryCount = document.getElementById('categoryCount');
 
         if (!categoriesList) return;
@@ -1117,14 +1126,14 @@ class FixPrompt {
         categoriesList.innerHTML = '';
 
         // Filter pills (optional: only if the pills container still exists)
-        if (categoryFilter) {
-            categoryFilter.innerHTML = '';
+        if (categoryPills) {
+            categoryPills.innerHTML = '';
             const allPill = document.createElement('button');
             allPill.className = 'pill active';
             allPill.dataset.category = 'all';
             allPill.textContent = this.t('filter.all');
             allPill.addEventListener('click', () => this.filterByCategory('all'));
-            categoryFilter.appendChild(allPill);
+            categoryPills.appendChild(allPill);
         }
 
         // Favorites sidebar item
@@ -1155,13 +1164,13 @@ class FixPrompt {
             categoriesList.appendChild(item);
 
             // Filter pill (only if container exists)
-            if (categoryFilter) {
+            if (categoryPills) {
                 const pill = document.createElement('button');
                 pill.className = 'pill';
                 pill.dataset.category = key;
                 pill.textContent = category.name;
                 pill.addEventListener('click', () => this.filterByCategory(key));
-                categoryFilter.appendChild(pill);
+                categoryPills.appendChild(pill);
             }
         });
 
@@ -1294,8 +1303,10 @@ class FixPrompt {
         document.getElementById('searchInput').value = '';
         document.getElementById('searchResults').style.display = 'none';
         document.getElementById('promptsList').style.display = 'grid';
-        document.getElementById('clearBtn').style.display = 'none';
-        this.filterByCategory(this.currentFilter);
+        // Reset category filter to 'all' and clear tags
+        this.activeTags = [];
+        this.renderTags();
+        this.filterByCategory('all');
     }
 
     async showPromptDetail(path) {

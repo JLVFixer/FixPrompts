@@ -529,11 +529,17 @@ body {
 
 .prompts-header {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
+    gap: 10px;
     margin-bottom: 20px;
     padding-bottom: 15px;
     border-bottom: 1px solid var(--border);
+}
+
+.prompts-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 .prompts-header h2 {
