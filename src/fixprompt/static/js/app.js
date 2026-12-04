@@ -1439,10 +1439,10 @@ class FixPrompt {
                     <label class="form-label">${this.t('import.category')}</label>
                     <select class="form-select" id="importCategory">
                         ${categoryOptions.map(c => `<option value="${c}">${c}</option>`).join('')}
-                        <option value="__new__">${this.t('form.newCategory')}</option>
+                        <option value="__new__" ${categoryOptions.length === 0 ? 'selected' : ''}>${this.t('form.newCategory')}</option>
                     </select>
                 </div>
-                <div class="form-group" id="importNewCategoryGroup" style="display:none">
+                <div class="form-group" id="importNewCategoryGroup" style="display:${categoryOptions.length === 0 ? 'block' : 'none'}">
                     <label class="form-label">${this.t('form.newCategoryName')}</label>
                     <input type="text" class="form-input" id="importNewCategory" placeholder="${this.t('form.categoryPlaceholder')}">
                 </div>
@@ -1457,10 +1457,15 @@ class FixPrompt {
             <button class="modal-action-btn save-btn" id="uploadBtn">${this.t('import.upload')}</button>
         `;
 
-        document.getElementById('importCategory').addEventListener('change', (e) => {
+        const importCategoryEl = document.getElementById('importCategory');
+        importCategoryEl.addEventListener('change', (e) => {
             document.getElementById('importNewCategoryGroup').style.display =
                 e.target.value === '__new__' ? 'block' : 'none';
         });
+        // Show new category input when no categories exist yet
+        if (categoryOptions.length === 0) {
+            document.getElementById('importNewCategory').focus();
+        }
 
         document.getElementById('importFile').addEventListener('change', (e) => {
             const file = e.target.files[0];
@@ -1492,6 +1497,12 @@ class FixPrompt {
                 this.showToast(this.t('toast.categoryRequired'), 'error');
                 return;
             }
+        }
+
+        // Safety: don't send __new__ as category to backend
+        if (category === '__new__') {
+            this.showToast(this.t('toast.categoryRequired'), 'error');
+            return;
         }
 
         const formData = new FormData();
