@@ -19,6 +19,14 @@ DEFAULT_PROMPTS_DIR = os.path.expanduser('~/.fixprompt/prompts')
 DEFAULT_DATA_DIR = os.path.expanduser('~/.fixprompt/data')
 
 
+def _get_secret_key():
+    key = os.environ.get('SECRET_KEY')
+    if not key and os.environ.get('FLASK_ENV') == 'production':
+        raise RuntimeError("SECRET_KEY environment variable must be set in production")
+    import secrets
+    return key or secrets.token_hex(32)
+
+
 def create_app(prompts_dir=None, data_dir=None):
     """Create and configure the Flask application.
 
@@ -44,10 +52,10 @@ def create_app(prompts_dir=None, data_dir=None):
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 if not dest.exists():
                     shutil.copy2(src_file, dest)
-        initialized_marker.touch()
+    initialized_marker.touch()
 
     flask_app = Flask(__name__, template_folder='templates')
-    flask_app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-key-change-in-production')
+    flask_app.config['SECRET_KEY'] = _get_secret_key()
 
     flask_app.prompt_manager = PromptManager(prompts_path, data_path)
     flask_app.data_dir = data_path
@@ -152,6 +160,12 @@ def _register_routes(flask_app):
             if not data.get(field):
                 return jsonify({'error': f'Missing required field: {field}'}), 400
 
+        if not isinstance(data.get('sections'), list):
+            return jsonify({'error': 'sections must be a list'}), 400
+        for section in data.get('sections', []):
+            if not isinstance(section, dict) or 'title' not in section or 'prompt' not in section:
+                return jsonify({'error': 'Invalid section format'}), 400
+
         if request.content_length and request.content_length > 1_000_000:
             return jsonify({'error': 'Request too large (max 1MB)'}), 413
 
@@ -216,10 +230,12 @@ def _register_routes(flask_app):
         if len(content) > 1_000_000:
             return jsonify({'error': 'File too large (max 1MB)'}), 413
 
-        # Sanitize filename
+        # Sanitize filename - reject hidden files starting with .
         raw_name = os.path.splitext(file.filename)[0]
+        if raw_name.startswith('.'):
+            return jsonify({'error': 'Hidden files not allowed'}), 400
         safe_name = re.sub(r'[^\w\u00C0-\u024F\u1E00-\u1EFF-]', '-', raw_name).strip('-')
-        if not safe_name:
+        if safe_name.startswith('.') or not safe_name:
             return jsonify({'error': 'Invalid filename'}), 400
 
         relative_path = f"{category}/{safe_name}.md"
@@ -299,7 +315,8 @@ def _register_routes(flask_app):
         ok = current_app.prompt_manager.save_settings(filtered)
         if not ok:
             return jsonify({'error': 'Failed to save settings'}), 500
-        return jsonify({'message': 'Settings saved', 'settings': current_app.prompt_manager.get_settings()})
+        return jsonify({'message': 'Settings saved', 'settings': filtered})
+
     @flask_app.route('/health')
     def health():
         """Health check endpoint for Kubernetes"""
@@ -309,6 +326,8 @@ def _register_routes(flask_app):
             'version': __version__,
             'prompts_dir': str(current_app.prompts_dir),
             'prompts_exists': current_app.prompts_dir.exists(),
+            'data_dir': str(current_app.data_dir),
+            'data_exists': current_app.data_dir.exists() if current_app.data_dir else False,
             'timestamp': datetime.now().isoformat()
         })
 

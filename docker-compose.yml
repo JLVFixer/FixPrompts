@@ -33,7 +33,7 @@ services:
       - fixprompt-network
     labels:
       - "com.fixprompt.description=FixPrompt Web Interface"
-      - "com.fixprompt.version=1.0.3"
+      - "com.fixprompt.version=1.0.4.post1"
 
 networks:
   fixprompt-network:

@@ -7,9 +7,17 @@ import re
 import io
 import json
 import zipfile
+import logging
+import bleach
 from pathlib import Path
 from datetime import datetime
 import markdown
+
+logger = logging.getLogger(__name__)
+
+ALLOWED_HTML_TAGS = ['p', 'pre', 'code', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+                     'strong', 'em', 'a', 'br', 'hr', 'ul', 'ol', 'li', 'blockquote',
+                     'inline_code', 'table', 'thead', 'tbody', 'tr', 'td', 'th']
 
 
 class PromptManager:
@@ -65,7 +73,7 @@ class PromptManager:
                     'tags': tags
                 })
             except Exception as e:
-                print(f"Error processing {md_file}: {e}")
+                logger.error("Error processing %s", md_file, exc_info=True)
 
         return prompts
 
@@ -153,7 +161,7 @@ class PromptManager:
         file_path = self._validate_path(prompt_path)
 
         if not file_path.exists() or not file_path.is_file():
-            raise FileNotFoundError(f"Prompt not found: {prompt_path}")
+            raise FileNotFoundError("Prompt not found")
 
         existing_content = file_path.read_text(encoding='utf-8')
         description = self._extract_description(existing_content)
@@ -171,7 +179,7 @@ class PromptManager:
         file_path = self._validate_path(prompt_path)
 
         if not file_path.exists() or not file_path.is_file():
-            raise FileNotFoundError(f"Prompt not found: {prompt_path}")
+            raise FileNotFoundError("Prompt not found")
 
         file_path.unlink()
         category_deleted = False
@@ -200,8 +208,9 @@ class PromptManager:
         # Parse into sections
         sections = self._parse_sections(content)
 
-        # Convert markdown to HTML for preview
+        # Convert markdown to HTML for preview and sanitize
         html_content = markdown.markdown(content, extensions=['fenced_code', 'codehilite'])
+        html_content = bleach.clean(html_content, tags=ALLOWED_HTML_TAGS, strip=True)
 
         # Extract description and tags
         description = self._extract_description(content)
@@ -277,7 +286,7 @@ class PromptManager:
                         'match_count': len(re.findall(safe_query, content, flags))
                     })
             except Exception as e:
-                print(f"Error searching {md_file}: {e}")
+                logger.error("Error searching %s", md_file, exc_info=True)
 
         return results
 

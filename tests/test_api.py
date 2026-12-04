@@ -12,6 +12,11 @@ class TestHealth:
         data = resp.get_json()
         assert data['status'] == 'healthy'
         assert 'version' in data
+        assert 'prompts_dir' in data
+        assert 'prompts_exists' in data
+        assert 'data_dir' in data
+        assert 'data_exists' in data
+        assert 'timestamp' in data
 
 
 # --- Categories ---
@@ -348,3 +353,27 @@ class TestRestore:
     def test_restore_no_file(self, client):
         resp = client.post('/api/restore', data={'mode': 'skip'}, content_type='multipart/form-data')
         assert resp.status_code == 400
+
+
+# --- Settings ---
+
+class TestSettings:
+    def test_get_settings_returns_defaults(self, client):
+        resp = client.get('/api/settings')
+        assert resp.status_code == 200
+        data = resp.get_json()
+        assert 'theme' in data
+        assert 'language' in data
+
+    def test_save_settings_updates_theme(self, client):
+        resp = client.post('/api/settings', json={'theme': 'light'})
+        assert resp.status_code == 200
+        data = resp.get_json()
+        assert data['settings']['theme'] == 'light'
+
+    def test_save_settings_filters_invalid_keys(self, client):
+        resp = client.post('/api/settings', json={'theme': 'dark', 'malicious_key': 'evil'})
+        assert resp.status_code == 200
+        data = resp.get_json()
+        assert 'malicious_key' not in data['settings']
+        assert data['settings']['theme'] == 'dark'
