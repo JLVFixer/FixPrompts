@@ -291,7 +291,7 @@ class PromptManager:
         return results
 
     def backup_zip(self):
-        """Create a ZIP archive of all prompts preserving category/filename structure"""
+        """Create a ZIP archive of all prompts preserving category/filename structure (UTF-8 encoded)"""
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, 'w', zipfile.ZIP_DEFLATED) as zf:
             for md_file in sorted(self.prompts_path.rglob('*.md')):
@@ -299,7 +299,14 @@ class PromptManager:
                 if any(part.startswith('.') for part in md_file.relative_to(self.prompts_path).parts):
                     continue
                 relative = md_file.relative_to(self.prompts_path)
-                zf.write(md_file, arcname=str(relative))
+                # Use ZipInfo with UTF-8 flag for cross-platform compatibility with Spanish chars
+                arcname = str(relative)
+                zinfo = zipfile.ZipInfo(arcname)
+                zinfo.flag_bits = zinfo.flag_bits | 0x800  # Set UTF-8 flag
+                zinfo.compress_type = zipfile.ZIP_DEFLATED
+                # Write file content
+                with open(md_file, 'rb') as f:
+                    zf.writestr(zinfo, f.read())
         buffer.seek(0)
         return buffer
 

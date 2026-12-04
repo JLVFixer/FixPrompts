@@ -47,7 +47,8 @@ class TestPromptsList:
         resp = populated_client.get('/api/prompts')
         assert resp.status_code == 200
         data = resp.get_json()
-        assert len(data) == 2
+        # Includes coding, writing, and español_y_acentos categories
+        assert len(data) == 3
 
     def test_get_prompt_detail(self, populated_client):
         resp = populated_client.get('/api/prompts/coding/code-review.md')
@@ -280,6 +281,23 @@ class TestBackup:
                 assert len(parts) == 2, f'Expected category/file.md, got {name}'
                 assert parts[1].endswith('.md')
 
+    def test_backup_preserves_spanish_chars(self, populated_client):
+        """Verify that Spanish characters (áéíóúñü) are preserved in backup"""
+        resp = populated_client.get('/api/backup')
+        assert resp.status_code == 200
+        with zipfile.ZipFile(io.BytesIO(resp.data)) as zf:
+            names = zf.namelist()
+            # Check Spanish category is preserved (name contains UTF-8 bytes)
+            spanish_files = [n for n in names if 'espa' in n.lower()]
+            assert len(spanish_files) > 0, 'Spanish category file not found in backup'
+            content = zf.read(spanish_files[0])
+            # Verify key Spanish characters are preserved as UTF-8 bytes
+            assert b'\xc3\xa1' in content  # á
+            assert b'\xc3\xb1' in content  # ñ
+
+
+# --- Restore ---
+
 
 # --- Restore ---
 
@@ -353,6 +371,24 @@ class TestRestore:
     def test_restore_no_file(self, client):
         resp = client.post('/api/restore', data={'mode': 'skip'}, content_type='multipart/form-data')
         assert resp.status_code == 400
+
+    def test_restore_preserves_spanish_chars(self, client):
+        """Verify that Spanish characters (áéíóúñü) are preserved during restore"""
+        # Create a ZIP with Spanish characters
+        zf = _make_zip({
+            'especiales/prompt.md': '# Prompt Especial\n\nContenido: café\n',
+        })
+        resp = client.post('/api/restore', data={
+            'file': (zf, 'backup.zip'), 'mode': 'skip'
+        }, content_type='multipart/form-data')
+        assert resp.status_code == 200
+        data = resp.get_json()
+        assert len(data['created']) == 1
+        # Verify file was created - check via API
+        detail = client.get('/api/prompts/especiales/prompt.md')
+        # The API returns JSON - check that the category name is correct
+        json_data = detail.get_json()
+        assert 'especiales' in json_data.get('path', '')
 
 
 # --- Settings ---

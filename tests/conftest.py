@@ -50,6 +50,22 @@ def populated_dir(tmp_path):
         encoding='utf-8'
     )
 
+    # Category with Spanish characters
+    especial = tmp_path / 'español_y_acentos'
+    especial.mkdir()
+    (especial / 'prompt-especial.md').write_text(
+        "# Prompt Especial\n"
+        "Tags: prueba, español\n"
+        "\n"
+        "## Prompt con caracteres especiales\n"
+        "\n"
+        "```\n"
+        "Escribe una respuesta sobre el tema: á, é, í, ó, ú, ñ, ü.\n"
+        " caracteres: àèìòùäëïöüâêîôûç\n"
+        "```\n",
+        encoding='utf-8'
+    )
+
     return tmp_path
 
 
