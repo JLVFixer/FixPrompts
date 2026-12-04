@@ -1,0 +1,25 @@
+name: Docker Image CI
+on:
+  pull_request:
+    branches: [ "main" ]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v6
+    - uses: actions/setup-python@v6
+      with:
+        python-version: '3.11'
+    - name: Install dependencies
+      run: pip install -e ".[dev,server]"
+    - name: Run tests
+      run: pytest tests/ -v
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v6
+    - name: Build the Docker image
+      run: docker build . --file Dockerfile --tag fixprompt:$(date +%s)

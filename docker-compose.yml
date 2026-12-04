@@ -1,0 +1,41 @@
+services:
+  fixprompt:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: bdharavathu/fixprompt:latest
+    container_name: fixprompt-web
+    ports:
+      - "5002:5000"
+    volumes:
+      # Mount prompts directory (read-write for editing via web UI)
+      - ./prompts:/app/prompts
+      # Mount data directory for application data (logs, cache, etc.)
+      # Update this path to match your local system or use Docker volumes
+      - ./data:/app/data
+      # Mount static files and templates for live reload (read-only)
+      - ./src/fixprompt/static:/home/fixprompt/.local/lib/python3.11/site-packages/fixprompt/static:ro
+      - ./src/fixprompt/templates:/home/fixprompt/.local/lib/python3.11/site-packages/fixprompt/templates:ro
+    environment:
+      - FLASK_ENV=production
+      - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
+      - PROMPTS_DIR=/app/prompts
+      - DATA_DIR=/app/data
+      - PORT=5000
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - fixprompt-network
+    labels:
+      - "com.fixprompt.description=FixPrompt Web Interface"
+      - "com.fixprompt.version=1.0.3"
+
+networks:
+  fixprompt-network:
+    driver: bridge
+    name: fixprompt-network

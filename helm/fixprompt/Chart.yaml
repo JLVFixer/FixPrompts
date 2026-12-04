@@ -1,0 +1,18 @@
+apiVersion: v2
+name: fixprompt
+description: A Helm chart for FixPrompt - Personal AI Prompt Database
+type: application
+version: 1.0.4
+appVersion: "1.0.4"
+keywords:
+  - fixprompt
+  - ai
+  - prompts
+  - llm
+home: https://github.com/bdharavathu/fixprompt
+sources:
+  - https://github.com/bdharavathu/fixprompt
+maintainers:
+  - name: FixPrompt Team
+    email: bdharavathu@users.noreply.github.com
+icon: https://raw.githubusercontent.com/bdharavathu/fixprompt/main/assets/icon.png
