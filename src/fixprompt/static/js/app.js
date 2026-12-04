@@ -1008,16 +1008,6 @@ class FixPrompt {
             }
         });
 
-        // Category pills scroll fade
-        const pillsContainer = document.getElementById('categoryFilter');
-        const pillsWrapper = document.getElementById('categoryPillsWrapper');
-        if (pillsContainer && pillsWrapper) {
-            pillsContainer.addEventListener('scroll', () => {
-                const atEnd = pillsContainer.scrollLeft + pillsContainer.clientWidth >= pillsContainer.scrollWidth - 10;
-                pillsWrapper.classList.toggle('scrolled-end', atEnd);
-            });
-        }
-
         // Sidebar categories scroll fade
         const catList = document.getElementById('categoriesList');
         const catWrapper = document.getElementById('categoriesListWrapper');
@@ -1117,24 +1107,11 @@ class FixPrompt {
 
     renderCategories() {
         const categoriesList = document.getElementById('categoriesList');
-        const categoryFilter = document.getElementById('categoryFilter');
-        const categoryPills = categoryFilter ? categoryFilter.querySelector('.category-pills') : null;
         const categoryCount = document.getElementById('categoryCount');
 
         if (!categoriesList) return;
 
         categoriesList.innerHTML = '';
-
-        // Filter pills (optional: only if the pills container still exists)
-        if (categoryPills) {
-            categoryPills.innerHTML = '';
-            const allPill = document.createElement('button');
-            allPill.className = 'pill active';
-            allPill.dataset.category = 'all';
-            allPill.textContent = this.t('filter.all');
-            allPill.addEventListener('click', () => this.filterByCategory('all'));
-            categoryPills.appendChild(allPill);
-        }
 
         // Favorites sidebar item
         const favItem = document.createElement('div');
@@ -1162,16 +1139,6 @@ class FixPrompt {
             `;
             item.addEventListener('click', () => this.filterByCategory(key));
             categoriesList.appendChild(item);
-
-            // Filter pill (only if container exists)
-            if (categoryPills) {
-                const pill = document.createElement('button');
-                pill.className = 'pill';
-                pill.dataset.category = key;
-                pill.textContent = category.name;
-                pill.addEventListener('click', () => this.filterByCategory(key));
-                categoryPills.appendChild(pill);
-            }
         });
 
         if (categoryCount) {
@@ -1227,10 +1194,6 @@ class FixPrompt {
         // Update UI
         document.querySelectorAll('.category-item').forEach(item => {
             item.classList.toggle('active', item.dataset.category === category);
-        });
-
-        document.querySelectorAll('.pill[data-category]').forEach(pill => {
-            pill.classList.toggle('active', pill.dataset.category === category);
         });
 
         if (category === 'all') {
