@@ -1899,7 +1899,20 @@ class FixPrompt {
 
     async copyToClipboard(text) {
         try {
-            await navigator.clipboard.writeText(text);
+            // Try modern clipboard API first
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(text);
+            } else {
+                // Fallback for unsupported environments
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.left = '-9999px';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+            }
             this.showToast(this.t('toast.copied'), 'success');
         } catch (error) {
             console.error('Error copying to clipboard:', error);
