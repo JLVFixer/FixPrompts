@@ -540,6 +540,15 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    min-width: 0;
+}
+
+.prompts-header-top h2 {
+    flex-shrink: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .prompts-header h2 {
